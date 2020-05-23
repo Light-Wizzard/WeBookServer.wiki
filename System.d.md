@@ -281,3 +281,15 @@ QByteArray EchoService::host(QTcpSocket *socket)
 }
 /******************************* End of File *********************************/
 ```
+
+To break down how this QtService app works, we will look at the Constructor, 
+`EchoService(int &argc, char **argv) : Service(argc, argv)`, 
+notice how it passes all the arguments from main and sends them to Service,
+and it creates the background headless, meaning no GUI, and no Ternmial, console app,
+that basically just runs in a loop and listens for commands, so the constructor does not need to do anything for echo server,
+but this is where your app will also not want to live,
+as you can see from this code, `_server` is where this app lives and dies.
+
+This is a work in progress, feel free to file any issues, and you can copy and edit this to your needs, this is a Copyleft, no Copyright, and use whatever license you require.
+
+### End of File
