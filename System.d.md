@@ -16,7 +16,7 @@ First, we need to talk about systemd unit, when you write an app, you need to ha
 
 If you look at https://github.com/Skycoder42/QtService/blob/master/examples/service/EchoService/echoservice.service.in
 
-```xml
+```ini
 [Unit]
 Description=QtService Example Echo Service
 Documentation=https://github.com/Skycoder42/QtService
@@ -40,7 +40,7 @@ WantedBy=default.target
 
 You will find Sockets information at https://github.com/Skycoder42/QtService/blob/master/examples/service/EchoService/echoservice.socket
 
-```xml
+```ini
 [Unit]
 Description=QtService Example Echo Service Socket
 Documentation=https://github.com/Skycoder42/QtService
