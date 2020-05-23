@@ -53,7 +53,7 @@ and explain why they are the way they are, and what you might want to change for
 
 Notice how TARGET is defined in the qmake file echoservice.pro:
 
-```
+```qmake
 TEMPLATE             = app
 
 QT                  += service
