@@ -2,15 +2,23 @@
 
 Qt is Cross-Platform, but to understand what a Service or Daemons is and what the difference is, we have the World of Windows, and it calls this a Service, but for the most part, we what them to do the same thing, which is, to run without a GUI or Terminal, and if you need it to run in a Terminal see https://github.com/Skycoder42/QtService/tree/master/examples/service/TerminalService, so understand this is only running in memory, with no GUI, and no Terminal. 
 
+## About Tutorial
+
 This Tutorial is to help you understand what you need to know about using QtService using systemd, and will only cover the basics, but I will include links to more detailed articles to help you.
+
+## About systemd
 
 To understand systemd I will reference this GitHub project: https://github.com/systemd,
 luckily you only need to understand how to use it, so I will not get into a lot of the finer details of it,
 since that is covered at that link.
 
+## About the Example for this Tutorial
+
 I will use Echo Server and Echo Control for this Tutorial, you can follow along at https://github.com/Skycoder42/QtService/tree/master/examples/service/EchoService, for the first part of this tutorial.
 
 When you write a system.d in Qt using QtService, you will want to start from scratch, meaning start without your app being in it, this will make it easier for you to integrate it later, because you will need to have a very solid foundation to start with, so we will first look at how the server works.
+
+## About the service file
 
 First, we need to talk about systemd unit, when you write an app, you need to have a service file, this tells systemd everything it needs to know about your service, and you can name it what you want, in this case, its echoservice, so we will name it echoservice.service, and we need to install it, meaning to copy it somewhere that root can execute it, so let us now look at this file.
 
@@ -50,6 +58,8 @@ WatchdogSec is a Watch Dog Timer and is set in seconds, do not think your app wi
 Restart=on-abnormal, you can look at the link above and find other options, and what these all mean, 
 but that is beyond the scope of this tutorial to explain them all, only to point them out,
 and explain why they are the way they are, and what you might want to change for your own app.
+
+## About the qmake pro file
 
 Notice how TARGET is defined in the qmake file echoservice.pro:
 
@@ -126,6 +136,8 @@ the $$ is qmakes way of defining variables, like bash $,
 you can use $${TARGET}, 
 and you can access any of these in code, more on that later.
 
+## About the socket file
+
 You will find Sockets information at https://github.com/Skycoder42/QtService/blob/master/examples/service/EchoService/echoservice.socket
 
 ```ini
@@ -141,6 +153,8 @@ ListenStream=6627
 [Install]
 WantedBy=sockets.target
 ```
+
+## About the main.cpp file
 
 If we look at the echo server main, we see
 
@@ -161,6 +175,8 @@ int main(int argc, char *argv[])
 ```
 
 Note that you do not create a normal Qt App, you can set the QCoreApplication setApplicationName and setApplicationVersion, that is used for Settings, and other metadata, but note how it sets the name to echoservice and sets the version.
+
+## About Code Style and Comments
 
 I added code comments to help break the sections up into parts that are easier to read,
 these are not Doxygen, and that is because they are harder for most people to read, 
@@ -186,6 +202,8 @@ which forces you to put all your code on one line or in-line aka inline, functio
 but in JavaScript, you can have multiple lines, and why this hack works, why people use it in C, is beyond me, 
 but if you do not like it, remove this from the Tutorial, or just understand why I formated it this way, I have been programming for 51 years, so I am old school, sorry about the Personal remark, remove these if you copy this tutorial, for my site its fine, but this is not written for just my site, but actually for QtService and QtHttpServer by QtLabs, as a lack of knowing if they will have this built-in, my site is more geared to finding how to do it, regardless, I will need my Qt Service app, and if you are reading this, so do you, so let us get started.
 
+## About the header file
+
 Now we take a look at echoserver.h
 
 ```c
@@ -194,6 +212,9 @@ Now we take a look at echoserver.h
 
 #include <QtService/Service>
 #include <QtNetwork/QTcpServer>
+#include <QDebug>
+#include <QTcpSocket>
+#include <QTimer>
 /******************************************************************************
 ** class EchoService                                                          *
 *******************************************************************************/
@@ -229,13 +250,12 @@ First thing you will notice is that it inherits  only from QtService::Service,
 and not your normal way for a typical Qt App, and why I said its best to start from scratch,
 so you fully understand what you are getting into, literally, you have to insert your code into this framework, so you need to understand how it works first.
 
+## About the server code
+
 Now the code for Echo Server looks like this:
 
 ```c
 #include "echoservice.h"
-#include <QDebug>
-#include <QTcpSocket>
-#include <QTimer>
 /******************************************************************************
 ** EchoService Constructor                                                    *
 *******************************************************************************/
@@ -385,6 +405,8 @@ and it creates the background headless, meaning no GUI, and no Ternmial, console
 that basically just runs in a loop and listens for commands, so the constructor does not need to do anything for echo server,
 but this is where your app will also not want to live,
 as you can see from this code, `_server` is where this app lives and dies.
+
+## Progress
 
 This is a work in progress, feel free to file any issues, and you can copy and edit this to your needs, this is a Copyleft, no Copyright, and use whatever license you require.
 
