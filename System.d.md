@@ -67,6 +67,217 @@ int main(int argc, char *argv[])
 	return svc.exec();
 }
 ```
- 
+
 Note that you do not create a normal Qt App, you can set the QCoreApplication setApplicationName and setApplicationVersion, that is used for Settings, and other metadata, but note how it sets the name to echoservice, and sets the version.
 
+I added code comments to help break the sections up into parts that are easier to read,
+these are not Doxygen, and that is because they are harder for most people to read, 
+and I used the c standard, and not the JavaScript Hack format:
+
+```c
+// C Standard
+if (true)
+{
+   doThis();
+}
+```
+
+```javascript
+// JavaScript Standard
+if (true) {
+   doThis();
+}
+```
+
+Most people, even programmers, do not know, that the reason for the JavaScript having the bracket on the same line, was due to some versions of the JavaScript Engine, that do not have inline functions only option, 
+which forces you to put all your code on one line or in-line aka inline, function {}, meaning all on one line,
+but in JavaScript, you can have multiple lines, and why this hack works, why people use it in C, is beyond me, 
+but if you do not like it, remove this from the Tutorial, or just understand why I formated it this way, I have been programming for 51 years, so I am old school, sorry about the Personal remark, remove these if you copy this tutorial, for my site its fine, but this is not written for just my site, but actually for QtService and QtHttpServer by QtLabs, as a lack of knowing if they will have this built-in, my site is more geared to finding how to do it, regardless, I will need my Qt Service app, and if you are reading this, so do you, so let us get started.
+
+Now we take a look at echoserver.h
+
+```c
+#include <QtService/Service>
+#include <QtNetwork/QTcpServer>
+/******************************************************************************
+** class EchoService                                                          *
+*******************************************************************************/
+class EchoService : public QtService::Service
+{
+	Q_OBJECT
+
+public:
+	explicit EchoService(int &argc, char **argv);
+
+protected:
+	bool preStart() override;
+	CommandResult onStart() override;
+	CommandResult onStop(int &exitCode) override;
+	CommandResult onReload() override;
+	CommandResult onPause() override;
+	CommandResult onResume() override;
+
+private Q_SLOTS:
+	void newConnection();
+
+private:
+	QTcpServer *_server = nullptr;
+
+	static QByteArray host(QTcpSocket *socket);
+
+}; // end class EchoService
+#endif // ECHOSERVICE_H
+```
+
+First thing you will notice is that it inherits from only QtService::Service, 
+and not your normal way for a typical Qt App, and why I said its best to start from scratch,
+so you fully understand what you are getting into, literally, you have to insert your code into this framework, so you need to understand how it works first.
+
+Now the code for Echo Server looks like this:
+
+```c
+#include "echoservice.h"
+#include <QDebug>
+#include <QTcpSocket>
+#include <QTimer>
+/******************************************************************************
+** EchoService Constructor                                                    *
+*******************************************************************************/
+EchoService::EchoService(int &argc, char **argv) : Service(argc, argv)
+{
+
+}
+/******************************************************************************
+** preStart                                                                   *
+*******************************************************************************/
+bool EchoService::preStart()
+{
+    qDebug() << Q_FUNC_INFO;
+    qInfo() << "Service running with backend:" << backend();
+
+    addCallback("SIGUSR1", []()
+    {
+        qDebug() << "SIGUSR1";
+    });
+    addCallback("SIGUSR2", []()
+    {
+        qDebug() << "SIGUSR2";
+        return 42;
+    });
+
+    return true;
+}
+/******************************************************************************
+** onStart                                                                    *
+*******************************************************************************/
+QtService::Service::CommandResult EchoService::onStart()
+{
+    qDebug() << Q_FUNC_INFO;
+    _server = new QTcpServer(this);
+    connect(_server, &QTcpServer::newConnection, this, &EchoService::newConnection);
+
+    auto socket = getSocket();
+    auto ok = false;
+    if(socket >= 0)
+    {
+        qDebug() << "Using activated socket descriptor:" << socket;
+        ok = _server->setSocketDescriptor(socket);
+    }
+    else
+    {
+        qDebug() << "No sockets activated - creating normal socket";
+        ok = _server->listen();
+    }
+    if(ok)
+        qInfo() << "Started echo server on port" << _server->serverPort();
+    else
+    {
+        qCritical().noquote() << "Failed to start server with error" << _server->errorString();
+        qApp->exit(EXIT_FAILURE);
+    }
+
+    return CommandResult::Completed;
+}
+/******************************************************************************
+** onStop                                                                     *
+*******************************************************************************/
+QtService::Service::CommandResult EchoService::onStop(int &exitCode)
+{
+    Q_UNUSED(exitCode)
+    qDebug() << Q_FUNC_INFO;
+    _server->close();
+    return CommandResult::Completed;
+}
+/******************************************************************************
+** onReload                                                                   *
+*******************************************************************************/
+QtService::Service::CommandResult EchoService::onReload()
+{
+    qDebug() << Q_FUNC_INFO;
+    _server->close();
+    if(_server->listen())
+        qInfo() << "Restarted echo server on port" << _server->serverPort();
+    else
+    {
+        qCritical().noquote() << "Failed to restart server with error" << _server->errorString();
+        qApp->exit(EXIT_FAILURE);
+    }
+
+    return CommandResult::Completed;
+}
+/******************************************************************************
+** onPause                                                                    *
+*******************************************************************************/
+QtService::Service::CommandResult EchoService::onPause()
+{
+    qDebug() << Q_FUNC_INFO;
+    _server->pauseAccepting();
+    return CommandResult::Completed;
+}
+/******************************************************************************
+** onResume                                                                   *
+*******************************************************************************/
+QtService::Service::CommandResult EchoService::onResume()
+{
+    qDebug() << Q_FUNC_INFO;
+    _server->resumeAccepting();
+    return CommandResult::Completed;
+}
+/******************************************************************************
+** newConnection                                                              *
+*******************************************************************************/
+void EchoService::newConnection()
+{
+    qDebug() << Q_FUNC_INFO;
+    while(_server->hasPendingConnections())
+    {
+        auto socket = _server->nextPendingConnection();
+        socket->setParent(this);
+        connect(socket, &QTcpSocket::readyRead, socket, [socket]()
+        {
+            auto msg = socket->readAll();
+            qDebug() << host(socket) << "Echoing:" << msg;
+            socket->write(msg);
+        });
+        connect(socket, &QTcpSocket::disconnected, socket, [socket]()
+        {
+            qInfo() << host(socket) << "disconnected";
+            socket->close();
+            socket->deleteLater();
+        });
+        connect(socket, QOverload<QAbstractSocket::SocketError>::of(&QTcpSocket::error), socket, [socket](QAbstractSocket::SocketError error)
+        {
+            qWarning() << host(socket) << "Socket-Error[" << error << "]:" << qUtf8Printable(socket->errorString());
+        });
+        qInfo() << host(socket) << "connected";
+    }
+}
+/******************************************************************************
+** host(QTcpSocket *socket)                                                   *
+*******************************************************************************/
+QByteArray EchoService::host(QTcpSocket *socket)
+{
+    return (QLatin1Char('<') + socket->peerAddress().toString() + QLatin1Char(':') + QString::number(socket->peerPort()) + QLatin1Char('>')).toUtf8();
+}
+/******************************* End of File *********************************/
+```
