@@ -1,6 +1,6 @@
 # System.d also known as systemd
 
-Qt is Cross-Platform, but to understand what a Service or Daemons is and what the difference is, we have the World of Windows, and it calls this a Service, but for the most part, we what them to do the same thing, which is, to run without a GUI or Terminal, and if you need it to run in a Terminal see https://github.com/Skycoder42/QtService/tree/master/examples/service/TerminalService, so understand this is actually only running in memory, with no GUI, and no Terminal. 
+Qt is Cross-Platform, but to understand what a Service or Daemons is and what the difference is, we have the World of Windows, and it calls this a Service, but for the most part, we what them to do the same thing, which is, to run without a GUI or Terminal, and if you need it to run in a Terminal see https://github.com/Skycoder42/QtService/tree/master/examples/service/TerminalService, so understand this is only running in memory, with no GUI, and no Terminal. 
 
 This Tutorial is to help you understand what you need to know about using QtService using systemd, and will only cover the basics, but I will include links to more detailed articles to help you.
 
@@ -37,6 +37,61 @@ RuntimeDirectory=$$TARGET
 WantedBy=default.target
 ```
 [Unit] is the section that systemd will use to identify this service, it gets its Type from here, 
+the Type is "notify", and the NotifyAccess=exec, depending on if its Windows or Unix (Linux, Mac, Unix...), 
+for example, in Windows, all exec has an "exe" extension, not so in Unix, so in Unix its echoservice, 
+in Windows its echoservice.exe.
+
+This is where you define what this service can do,
+ExecStart, ExecReload, and ExecStop, 
+correspond with functions: onStart, onReload, and onStop in echoservice.cpp.
+
+WatchdogSec is a Watch Dog Timer and is set in seconds, do not think your app with be more responsive by setting this to a lower number, like every second, check this out first: https://www.freedesktop.org/software/systemd/man/systemd.service.html#WatchdogSec=, this is a timeout, and that is not a good thing to set too low nor too high.
+
+Restart=on-abnormal, you can look at the link above and find other options, and what these all mean, 
+but that is beyond the scope of this tutorial to explain them all, only to point them out,
+and explain why they are the way they are, and what you might want to change for your own app.
+
+Notice how TARGET is defined in the qmake file echoservice.pro:
+
+```
+TEMPLATE             = app
+
+QT                  += service
+QT                  -= gui
+
+CONFIG              += console
+CONFIG              -= app_bundle
+
+TARGET               = echoservice
+
+HEADERS             += echoservice.h
+
+SOURCES             += main.cpp echoservice.cpp
+
+DISTFILES           += $$QMAKE_SUBSTITUTES echoservice.socket
+
+QMAKE_SUBSTITUTES   += echoservice.service.in scinstall.bat.in echoservice.plist.in
+
+
+#target.path             = $$[QT_INSTALL_EXAMPLES]/service/EchoService
+target.path             = EchoService
+!install_ok: INSTALLS  += target
+
+win32: install_svcconf.files                += $$shadowed(scinstall.bat)
+else:macos: install_svcconf.files           += $$shadowed(echoservice.plist)
+else:linux:!android: install_svcconf.files  += $$shadowed(echoservice.service) echoservice.socket
+install_svcconf.CONFIG                      += no_check_exist
+#install_svcconf.path                        = $$[QT_INSTALL_EXAMPLES]/service/EchoService
+install_svcconf.path                         = EchoService
+!install_ok: INSTALLS                       += install_svcconf
+```
+
+You will want to change this for your own app `TARGET = echoservice`,
+and any reference to is,
+you will note in the service file that `RuntimeDirectory=$$TARGET`,
+the $$ is qmakes way of defining variables, like bash $,
+you can use $${TARGET}, 
+and you can access any of these in code, more on that later.
 
 You will find Sockets information at https://github.com/Skycoder42/QtService/blob/master/examples/service/EchoService/echoservice.socket
 
@@ -72,7 +127,7 @@ int main(int argc, char *argv[])
 /******************************* End of File *********************************/
 ```
 
-Note that you do not create a normal Qt App, you can set the QCoreApplication setApplicationName and setApplicationVersion, that is used for Settings, and other metadata, but note how it sets the name to echoservice, and sets the version.
+Note that you do not create a normal Qt App, you can set the QCoreApplication setApplicationName and setApplicationVersion, that is used for Settings, and other metadata, but note how it sets the name to echoservice and sets the version.
 
 I added code comments to help break the sections up into parts that are easier to read,
 these are not Doxygen, and that is because they are harder for most people to read, 
@@ -137,7 +192,7 @@ class EchoService : public QtService::Service
 /******************************* End of File *********************************/
 ```
 
-First thing you will notice is that it inherits from only QtService::Service, 
+First thing you will notice is that it inherits  only from QtService::Service, 
 and not your normal way for a typical Qt App, and why I said its best to start from scratch,
 so you fully understand what you are getting into, literally, you have to insert your code into this framework, so you need to understand how it works first.
 
