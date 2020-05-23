@@ -54,36 +54,69 @@ and explain why they are the way they are, and what you might want to change for
 Notice how TARGET is defined in the qmake file echoservice.pro:
 
 ```qmake
-TEMPLATE             = app
-
-QT                  += service
-QT                  -= gui
-
-CONFIG              += console
-CONFIG              -= app_bundle
-
+# Echo Server.pro qmake file
+# I will define all the variables you need to change for you project at the top
+# Target is the Name of this Application, you can change it to fit your needs
 TARGET               = echoservice
-
-HEADERS             += echoservice.h
-
-SOURCES             += main.cpp echoservice.cpp
-
-DISTFILES           += $$QMAKE_SUBSTITUTES echoservice.socket
-
-QMAKE_SUBSTITUTES   += echoservice.service.in scinstall.bat.in echoservice.plist.in
-
-
-#target.path             = $$[QT_INSTALL_EXAMPLES]/service/EchoService
-target.path             = EchoService
+# I will define my TARGET folder here:
+TARGET_FOLDER        = EchoService
+# This is here to allow you to move this example to another folder with less work
+EXAMPLES_FOLDER      = "Comment to run outside of Examples folder"
+# we use app as our template for an exec
+TEMPLATE             = app
+# we set QT to service, which is a path to QtServer
+QT                  += service
+# we remove the GUI
+QT                  -= gui
+# configure as a concole
+CONFIG              += console
+# and do not bundle it
+CONFIG              -= app_bundle
+# These are the files we need
+HEADERS             += $${TARGET}.h
+SOURCES             += $${TARGET}.cpp main.cpp
+# This is a varabile to hold our SUBSTITUTES
+QMAKE_SUBSTITUTES   += $${TARGET}.service.in scinstall.bat.in $${TARGET}.plist.in
+# Note the qmake variable $$QMAKE_SUBSTITUTES, if you want to know the value do this:
+message($$QMAKE_SUBSTITUTES)
+# now set them as Distrobution files
+DISTFILES           += $$QMAKE_SUBSTITUTES $${TARGET}.socket
+# Now the target.path can get confusing
+# the qmake variable $$[QT_INSTALL_EXAMPLES], will look for example.pro
+# service is a path that has the examples in it,
+# and where this one is from, as such,
+# check where its built
+!isEmpty(EXAMPLES_FOLDER) {
+    # if running from inside the examples folder do this
+    target.path = $$[QT_INSTALL_EXAMPLES]/service/$${TARGET_FOLDER}
+} else {
+    # outside with do this
+    target.path = $${TARGET_FOLDER}
+}
+# if running outside it, do this, where $${TARGET_FOLDER} is the variabl for the folder name,
+# Do not cargo-cult this! basically means to keep in lean and mean,
+# it will ignore stuff that is not set in this target correcly
+# not to add all the default extras, if true, it means debug is added
 !install_ok: INSTALLS  += target
-
+# This is where the Magic takes place for specific OS
+# Windows uses bat files
 win32: install_svcconf.files                += $$shadowed(scinstall.bat)
-else:macos: install_svcconf.files           += $$shadowed(echoservice.plist)
-else:linux:!android: install_svcconf.files  += $$shadowed(echoservice.service) echoservice.socket
+# Mac uses plist
+else:macos: install_svcconf.files           += $$shadowed($${TARGET}.plist)
+# If Linux but not Andriod
+else:linux:!android: install_svcconf.files  += $$shadowed($${TARGET}.service) $${TARGET}.socket
 install_svcconf.CONFIG                      += no_check_exist
-#install_svcconf.path                        = $$[QT_INSTALL_EXAMPLES]/service/EchoService
-install_svcconf.path                         = EchoService
+# check where its built
+!isEmpty(EXAMPLES_FOLDER) {
+    # if running inside the examples folder
+    install_svcconf.path                     = $$[QT_INSTALL_EXAMPLES]/service/$${TARGET_FOLDER}
+} else {
+    # if running outside it
+    install_svcconf.path                     = $${TARGET_FOLDER}
+}
+# append to INSTALLS
 !install_ok: INSTALLS                       += install_svcconf
+################################ End of File ##################################
 ```
 
 You will want to change this for your own app `TARGET = echoservice`,
