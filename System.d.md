@@ -1,5 +1,7 @@
 # System.d also known as systemd
 
+Qt is Cross-Platform, but to understand what a Service or Daemons is and what the difference is, we have the World of Windows, and it calls this a Service, it runs without a Terminal, and if you need it to run in a Terminal see https://github.com/Skycoder42/QtService/tree/master/examples/service/TerminalService, so understand this is actually only running in memory, with no GUI, and no Terminal. 
+
 This Tutorial is to help you understand what you need to know about using QtService using systemd, and will only cover the basics, but I will include links to more detailed articles.
 
 To understand systemd you can reference this GitHub project: https://github.com/systemd,
@@ -33,6 +35,7 @@ RuntimeDirectory=$$TARGET
 #WantedBy=multi-user.target
 WantedBy=default.target
 ```
+[Unit] is the section that systemd will use to identify this service, it gets its Type from here, 
 
 You will find Sockets information at https://github.com/Skycoder42/QtService/blob/master/examples/service/EchoService/echoservice.socket
 
