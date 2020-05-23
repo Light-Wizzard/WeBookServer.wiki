@@ -1,12 +1,15 @@
 # System.d also known as systemd
 
+This Tutorial is to help you understand what you need to know about using QtService using systemd, and will only cover the basics, but I will include links to more detailed articles.
 
-To understand systemd you can reference this website: https://github.com/systemd,
-luckily you only need to understand how to use it.
+To understand systemd you can reference this GitHub project: https://github.com/systemd,
+luckily you only need to understand how to use it, so I will not get into a lot of the finer details of it.
 
-I will use Echo Server and Echo Control for this Tutorial, you can follow along at https://github.com/Skycoder42/QtService/tree/master/examples/service/EchoService.
+I will use Echo Server and Echo Control for this Tutorial, you can follow along at https://github.com/Skycoder42/QtService/tree/master/examples/service/EchoService, for the first part of this tutorial.
 
-When you write a System.d in Qt using QtService, 
+When you write a System.d in Qt using QtService, you will want to start from scratch, meaning start without your app being in it, this will make it easier for you to integrate it later, because you will need to have a very solid foundation to start with, so we will first look at how the server works.
+
+First, we need to talk about systemd unit, when you write an app, you need to have a service file, this tells systemd everything it needs to know about your service, and you can name it what you want, in this case, its echoservice, so we will name it echoservice.service, and we need to install it, meaning to copy it somewhere that root can execute it, so let us now look at this file.
 
 If you look at https://github.com/Skycoder42/QtService/blob/master/examples/service/EchoService/echoservice.service.in
 
