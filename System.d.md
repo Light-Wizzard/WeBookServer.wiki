@@ -408,6 +408,6 @@ as you can see from this code, `_server` is where this app lives and dies.
 
 ## Progress
 
-This is a work in progress, feel free to file any issues, and you can copy and edit this to your needs, this is a Copyleft, no Copyright, and use whatever license you require.
+This is a work in progress, feel free to file any issues, and you can copy and edit this to your needs, this is a Copyleft, meaning you copy and paste it into your site without having to reference where you got, or given any credit to the original author, making it easy to assimilate and its futile to resist because you do not have to assume anything, this means can do what you want with it, so it has no Copyright or License, you can use whatever License you require.
 
-### End of File
+### End of File end of Tutorial
