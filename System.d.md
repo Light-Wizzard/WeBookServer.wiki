@@ -97,6 +97,9 @@ but if you do not like it, remove this from the Tutorial, or just understand why
 Now we take a look at echoserver.h
 
 ```c
+#ifndef ECHOSERVICE_H
+#define ECHOSERVICE_H
+
 #include <QtService/Service>
 #include <QtNetwork/QTcpServer>
 /******************************************************************************
@@ -104,29 +107,30 @@ Now we take a look at echoserver.h
 *******************************************************************************/
 class EchoService : public QtService::Service
 {
-	Q_OBJECT
-
-public:
-	explicit EchoService(int &argc, char **argv);
-
-protected:
-	bool preStart() override;
-	CommandResult onStart() override;
-	CommandResult onStop(int &exitCode) override;
-	CommandResult onReload() override;
-	CommandResult onPause() override;
-	CommandResult onResume() override;
-
-private Q_SLOTS:
-	void newConnection();
-
-private:
-	QTcpServer *_server = nullptr;
-
-	static QByteArray host(QTcpSocket *socket);
-
+        Q_OBJECT
+        
+    public:
+        explicit EchoService(int &argc, char **argv);
+        
+    protected:
+        bool preStart() override;
+        CommandResult onStart() override;
+        CommandResult onStop(int &exitCode) override;
+        CommandResult onReload() override;
+        CommandResult onPause() override;
+        CommandResult onResume() override;
+        
+    private Q_SLOTS:
+        void newConnection();
+        
+    private:
+        QTcpServer *_server = nullptr;
+        
+        static QByteArray host(QTcpSocket *socket);
+        
 }; // end class EchoService
 #endif // ECHOSERVICE_H
+/******************************* End of File *********************************/
 ```
 
 First thing you will notice is that it inherits from only QtService::Service, 
