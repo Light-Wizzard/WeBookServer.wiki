@@ -57,15 +57,18 @@ If we look at the echo server main, we see
 
 ```
 #include "echoservice.h"
-
+/******************************************************************************
+** main(int argc, char *argv[])                                               *
+*******************************************************************************/
 int main(int argc, char *argv[])
 {
-	EchoService svc(argc, argv);
-	QCoreApplication::setApplicationName(QStringLiteral("echoservice"));
-	QCoreApplication::setApplicationVersion(QStringLiteral("1.0.0"));
-	//...
-	return svc.exec();
+    EchoService svc(argc, argv);
+    QCoreApplication::setApplicationName(QStringLiteral("echoservice"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("1.0.0"));
+    //...
+    return svc.exec();
 }
+/******************************* End of File *********************************/
 ```
 
 Note that you do not create a normal Qt App, you can set the QCoreApplication setApplicationName and setApplicationVersion, that is used for Settings, and other metadata, but note how it sets the name to echoservice, and sets the version.
