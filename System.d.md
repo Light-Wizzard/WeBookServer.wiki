@@ -406,6 +406,42 @@ that basically just runs in a loop and listens for commands, so the constructor 
 but this is where your app will also not want to live,
 as you can see from this code, `_server` is where this app lives and dies.
 
+Some Notes:
+
+```
+Arch Linux or Manjaro install using yay, any AUR helper will work
+yay --noconfirm --needed -S qt5-service
+Arch Linux or Manjaro remove
+yay --noconfirm -R qt5-service
+
+Install via GitHub
+cd workspace
+git clone https://github.com/Skycoder42/QtService.git
+
+or Not sure this is required but does not hurt, it only gets extra submodules and all their dependencies if they exist.
+
+git clone --recursive --recurse-submodules https://github.com/Skycoder42/QtService.git
+
+cd QtService
+
+qmake
+make qmake_all
+make all
+make doxygen
+make lrelease
+sudo make install
+
+sudo /path/echoservice --backend standard
+sudo /path/echoservice --backend systemd
+sudo /path/echoservice --backend systemd reload
+sudo /path/echoservice --backend systemd stop
+sudo /path/echoservice --backend systemd start
+sudo /path/echoservice --backend systemd enable
+sudo /path/echoservice --backend systemd diable
+ 
+# Default TCP port 6627
+# User this to debug print function you are in qDebug() << Q_FUNC_INFO;
+```
 ## Progress
 
 This is a work in progress, feel free to file any issues, and you can copy and edit this to your needs, this is a Copyleft, meaning you copy and paste it into your site without having to reference where you got, or given any credit to the original author, making it easy to assimilate and its futile to resist because you do not have to assume anything, this means can do what you want with it, so it has no Copyright or License, you can use whatever License you require.
