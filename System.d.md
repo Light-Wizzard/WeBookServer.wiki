@@ -408,7 +408,7 @@ as you can see from this code, `_server` is where this app lives and dies.
 
 Some Notes:
 
-```
+```bash
 Arch Linux or Manjaro install using yay, any AUR helper will work
 yay --noconfirm --needed -S qt5-service
 Arch Linux or Manjaro remove
